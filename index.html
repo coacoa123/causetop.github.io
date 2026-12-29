@@ -3,346 +3,339 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GARGANTUYA | Luxury Ambient Radio</title>
-    <!-- Подключаем элегантные шрифты -->
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@200;300&display=swap" rel="stylesheet">
+    <title>Поддержка</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: #050505;
-            color: #f5f5f5;
-            font-family: 'Montserrat', sans-serif;
+        /* --- БАЗОВЫЕ НАСТРОЙКИ И СТРОГИЙ СТИЛЬ --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            height: 100vh;
-            width: 100vw;
+            font-family: 'Georgia', serif; /* Строгий, классический шрифт */
+            color: #f0f0f0;
+            background-color: #121212;
         }
 
-        /* --- ЭКРАН ВХОДА (нужен для разрешения автовоспроизведения звука) --- */
-        #intro {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #050505;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            transition: opacity 1.5s ease, visibility 1.5s ease;
-        }
-        #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        
-        #intro h2 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2rem;
-            font-weight: 300;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            color: #D4AF37;
-            margin-bottom: 40px;
-            text-align: center;
-            padding: 0 20px;
-        }
-        
-        #enterBtn {
-            background: transparent;
-            border: 1px solid #D4AF37;
-            color: #D4AF37;
-            padding: 15px 45px;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.8rem;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: all 0.4s ease;
-        }
-        #enterBtn:hover {
-            background: #D4AF37;
-            color: #050505;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
-        }
-
-        /* --- АМБИЕНТНАЯ ПОДСВЕТКА (Живые пятна света) --- */
-        .ambient-glow {
-            position: fixed;
-            width: 800px;
-            height: 800px;
-            border-radius: 50%;
-            filter: blur(180px);
-            opacity: 0.25;
-            z-index: 1;
-            animation: float 25s infinite ease-in-out;
-            pointer-events: none;
-        }
-        .glow-1 {
-            top: -300px; left: -300px;
-            background: radial-gradient(circle, #D4AF37 0%, transparent 70%);
-            animation-delay: 0s;
-        }
-        .glow-2 {
-            bottom: -300px; right: -300px;
-            background: radial-gradient(circle, #5A3A22 0%, transparent 70%);
-            animation-delay: 8s;
-        }
-        .glow-3 {
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            background: radial-gradient(circle, #2E0854 0%, transparent 70%);
-            animation-delay: 16s;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.25; }
-            33% { transform: translate(60px, 40px) scale(1.15); opacity: 0.35; }
-            66% { transform: translate(-40px, 60px) scale(0.9); opacity: 0.2; }
-        }
-
-        /* --- ФОНОВЫЕ ИЗОБРАЖЕНИЯ (Слайдер) --- */
-        .slide {
+        /* --- ФОНОВОЕ СЛАЙД-ШОУ --- */
+        .bg-slide {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
             background-size: cover;
             background-position: center;
             opacity: 0;
-            transition: opacity 4s ease-in-out;
-            z-index: 2;
-            animation: slowZoom 30s infinite alternate ease-in-out;
+            transition: opacity 2s ease-in-out;
+            z-index: 1;
         }
-        .slide.active { opacity: 1; }
-        
-        /* Кинематографичная виньетка поверх картинок */
-        .slide::after {
-            content: '';
+        .bg-slide.active { opacity: 1; }
+        .bg-overlay {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle, transparent 20%, rgba(0,0,0,0.85) 100%);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 10, 15, 0.6); /* Затемнение, чтобы текст читался */
+            z-index: 2;
         }
 
-        @keyframes slowZoom {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.15); }
-        }
-
-        /* --- ЦЕНТРАЛЬНЫЙ ТЕКСТ --- */
-        #content {
-            position: relative;
-            z-index: 10;
-            height: 100%;
+        /* --- ЭКРАН ПРИВЕТСТВИЯ (ДЛЯ ЗАПУСКА МУЗЫКИ) --- */
+        #intro-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0a0a0c;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            text-align: center;
-            pointer-events: none;
+            z-index: 100;
+            transition: opacity 1s ease;
         }
-        #content h1 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(3rem, 8vw, 6rem);
-            font-weight: 300;
-            letter-spacing: 15px;
-            text-transform: uppercase;
-            color: #fff;
-            text-shadow: 0 4px 40px rgba(0,0,0,0.9);
-            margin-bottom: 20px;
-            opacity: 0;
-            animation: fadeUp 2.5s forwards 1s;
+        #intro-screen h1 {
+            font-size: 2rem;
+            font-weight: normal;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            color: #d4af37; /* Сдержанный золотой акцент */
         }
-        #content .divider {
-            width: 80px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
-            margin-bottom: 25px;
-            opacity: 0;
-            animation: fadeUp 2.5s forwards 1.5s;
-        }
-        #content p {
-            font-size: 0.9rem;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.6);
-            opacity: 0;
-            animation: fadeUp 2.5s forwards 2s;
-        }
-
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* --- АУДИО-КОНТРОЛЛЕР --- */
-        #audioControl {
-            position: fixed;
-            bottom: 40px;
-            right: 40px;
-            z-index: 20;
-            color: #D4AF37;
-            font-size: 0.7rem;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 15px;
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-family: 'Georgia', serif;
+            background: transparent;
+            color: #f0f0f0;
+            border: 1px solid #d4af37;
             cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        #start-btn:hover {
+            background: #d4af37;
+            color: #0a0a0c;
+        }
+
+        /* --- КОНВЕРТ И АНИМАЦИЯ --- */
+        #main-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
             opacity: 0;
-            transition: opacity 1s ease 3s, background 0.3s ease, border-color 0.3s ease;
-            padding: 12px 24px;
-            border: 1px solid rgba(212, 175, 55, 0.2);
-            border-radius: 30px;
-            background: rgba(0,0,0,0.3);
-            backdrop-filter: blur(8px);
-        }
-        #audioControl.visible { opacity: 1; }
-        #audioControl:hover {
-            border-color: rgba(212, 175, 55, 0.6);
-            background: rgba(0,0,0,0.6);
-        }
-        
-        .sound-wave {
-            display: flex;
-            gap: 3px;
-            align-items: center;
-            height: 15px;
-        }
-        .sound-wave span {
-            display: block;
-            width: 2px;
-            background: #D4AF37;
-            animation: wave 1.2s infinite ease-in-out;
-        }
-        .sound-wave span:nth-child(1) { height: 4px; animation-delay: 0.1s; }
-        .sound-wave span:nth-child(2) { height: 10px; animation-delay: 0.2s; }
-        .sound-wave span:nth-child(3) { height: 15px; animation-delay: 0.3s; }
-        .sound-wave span:nth-child(4) { height: 7px; animation-delay: 0.4s; }
-        
-        .sound-wave.paused span { animation: none; height: 2px; }
-
-        @keyframes wave {
-            0%, 100% { transform: scaleY(0.5); }
-            50% { transform: scaleY(1.3); }
+            transition: opacity 1s ease;
         }
 
-        .live-indicator {
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            perspective: 1000px;
+            transform: translateY(100vh); /* Начинает лететь снизу */
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .envelope-wrapper.fly-in { transform: translateY(0); }
+
+        .envelope-body {
+            width: 100%;
+            height: 100%;
+            background: #2c2c2e;
+            border: 1px solid #444;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Клапан конверта */
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 50%;
+            background: #3a3a3c;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top;
+            transition: transform 1s ease;
+            z-index: 5;
+        }
+        .envelope-flap.open {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Письмо внутри */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: calc(100% - 20px);
+            height: calc(100% - 20px);
+            background: #f5f5f0; /* Цвет плотной бумаги */
+            color: #1a1a1a;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: transform 1s ease 0.5s; /* Задержка, чтобы открылся клапан */
+            z-index: 2;
             display: flex;
-            align-items: center;
-            gap: 8px;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
         }
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            background: #ff3333;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #ff3333;
-            animation: pulse 2s infinite;
+        .letter.rise-up {
+            transform: translateY(-180px) scale(1.1);
+            z-index: 20;
+            height: 400px; /* Увеличивается при открытии */
+            width: 500px;
+            max-width: 90vw;
+            overflow-y: auto;
         }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(1.3); }
+
+        .letter-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: center;
+            color: #333;
         }
+        .letter-author {
+            font-style: italic;
+            text-align: right;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            margin-bottom: 15px;
+        }
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Кнопка "Следующее сообщение" */
+        .next-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #1a1a1a;
+            color: #d4af37;
+            border: 1px solid #1a1a1a;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            align-self: center;
+            transition: 0.3s;
+        }
+        .next-btn:hover { background: #d4af37; color: #1a1a1a; }
+        .next-btn.hidden { display: none; }
+
+        /* Скроллбар для письма */
+        .letter::-webkit-scrollbar { width: 5px; }
+        .letter::-webkit-scrollbar-track { background: #e0e0e0; }
+        .letter::-webkit-scrollbar-thumb { background: #888; }
+
     </style>
 </head>
 <body>
 
-    <!-- АМБИЕНТНАЯ ПОДСВЕТКА -->
-    <div class="ambient-glow glow-1"></div>
-    <div class="ambient-glow glow-2"></div>
-    <div class="ambient-glow glow-3"></div>
+    <!-- Фоновые фото (замените src на свои) -->
+    <div class="bg-slide active" style="background-image: url('images/bg1.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/bg2.jpg');"></div>
+    <div class="bg-slide" style="background-image: url('images/bg3.jpg');"></div>
+    <div class="bg-overlay"></div>
 
-    <!-- ЭКРАН ВХОДА -->
-    <div id="intro">
-        <h2>Добро пожаловать в Gargantuya</h2>
-        <button id="enterBtn">Войти в эфир</button>
+    <!-- Музыка -->
+    <audio id="bg-music" loop>
+        <source src="audio/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Экран старта -->
+    <div id="intro-screen">
+        <h1>ДЛЯ ТЕБЯ</h1>
+        <button id="start-btn">ОТКРЫТЬ</button>
     </div>
 
-    <!-- ФОНОВЫЕ ИЗОБРАЖЕНИЯ -->
-    <!-- Чтобы поставить свои фото, замени ссылки в url('...') на пути к своим файлам, например: url('my-photo-1.jpg') -->
-    <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1920&q=80');"></div>
-    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1920&q=80');"></div>
-    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1493225255756-d9584f8606e9?auto=format&fit=crop&w=1920&q=80');"></div>
-    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1920&q=80');"></div>
-
-    <!-- ТЕКСТ ПОВЕРХ -->
-    <div id="content">
-        <h1>GARGANTUYA</h1>
-        <div class="divider"></div>
-        <p>Live Ambient Stream</p>
-    </div>
-
-    <!-- КНОПКА УПРАВЛЕНИЯ ЗВУКОМ -->
-    <div id="audioControl" onclick="toggleAudio()">
-        <div class="sound-wave" id="wave">
-            <span></span><span></span><span></span><span></span>
-        </div>
-        <span>LIVE</span>
-        <div class="live-indicator">
-            <div class="live-dot"></div>
+    <!-- Основной контент -->
+    <div id="main-content">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="envelope-body">
+                <div class="letter" id="letter">
+                    <div id="message-content">
+                        <!-- Сюда JS будет подставлять текст или видео -->
+                    </div>
+                    <button class="next-btn hidden" id="next-btn">Далее</button>
+                </div>
+            </div>
+            <div class="envelope-flap" id="flap"></div>
         </div>
     </div>
-
-    <!-- АУДИО ПЛЕЕР -->
-    <audio id="bgMusic" preload="none"></audio>
 
     <script>
-        // ✅ ПРЯМАЯ ССЫЛКА НА ПОТОК ZENO.FM
-        const radioStream = 'https://stream.zeno.fm/p49hqzfxmb4uv';
-        
-        const slideDuration = 10000; // 10 секунд на показ одной картинки
+        // --- НАСТРОЙКИ СООБЩЕНИЙ ---
+        // Добавляйте сюда свои тексты и видео. 
+        // type: 'text' или 'video'
+        const messages = [
+            {
+                type: 'text',
+                text: 'Привет. Мы знаем, что сейчас непросто. Но мы также знаем, какой ты надежный и сильный. Это просто еще одна задача, которую ты решишь. Мы рядом.',
+                author: '— Твои коллеги'
+            },
+            {
+                type: 'video',
+                // Вставьте ссылку YouTube или Vimeo в формате embed
+                videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', 
+                text: 'Небольшое видео для поднятия духа.',
+                author: '— Друзья'
+            },
+            {
+                type: 'text',
+                text: 'Каждый человек нуждается в поддержке. Помни, что после самой темной ночи всегда наступает рассвет. Выздоравливай, мы ждем тебя.',
+                author: '— Команда'
+            }
+        ];
 
-        const audio = document.getElementById('bgMusic');
-        const intro = document.getElementById('intro');
-        const enterBtn = document.getElementById('enterBtn');
-        const slides = document.querySelectorAll('.slide');
-        const audioControl = document.getElementById('audioControl');
-        const wave = document.getElementById('wave');
-        
-        let currentSlide = 0;
-        let isPlaying = false;
+        let currentMessage = 0;
 
-        // Запуск по клику (обходит блокировку автовоспроизведения в браузерах)
-        enterBtn.addEventListener('click', () => {
-            intro.classList.add('hidden');
-            audioControl.classList.add('visible');
-            startExperience();
+        // --- ЛОГИКА ---
+        const introScreen = document.getElementById('intro-screen');
+        const startBtn = document.getElementById('start-btn');
+        const mainContent = document.getElementById('main-content');
+        const music = document.getElementById('bg-music');
+        const envelope = document.getElementById('envelope');
+        const flap = document.getElementById('flap');
+        const letter = document.getElementById('letter');
+        const messageContent = document.getElementById('message-content');
+        const nextBtn = document.getElementById('next-btn');
+
+        // 1. Запуск по клику (обход блокировки автозапуска браузера)
+        startBtn.addEventListener('click', () => {
+            introScreen.style.opacity = '0';
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                mainContent.style.opacity = '1';
+                music.volume = 0.3; // Тихая громкость
+                music.play();
+                startSlideshow();
+                flyEnvelope();
+            }, 1000);
         });
 
-        function startExperience() {
-            audio.src = radioStream;
-            audio.play().catch(e => console.log("Ожидание взаимодействия с плеером:", e));
-            isPlaying = true;
+        // 2. Слайд-шоу фона
+        function startSlideshow() {
+            const slides = document.querySelectorAll('.bg-slide');
+            let currentSlide = 0;
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 6000); // Смена каждые 6 секунд
+        }
+
+        // 3. Анимация конверта
+        function flyEnvelope() {
+            setTimeout(() => {
+                envelope.classList.add('fly-in');
+                setTimeout(() => {
+                    flap.classList.add('open');
+                    setTimeout(() => {
+                        letter.classList.add('rise-up');
+                        showMessage();
+                    }, 800);
+                }, 1200);
+            }, 500);
+        }
+
+        // 4. Отображение сообщений
+        function showMessage() {
+            const msg = messages[currentMessage];
+            let html = '';
             
-            // Запускаем бесконечную смену слайдов
-            setInterval(nextSlide, slideDuration);
-        }
-
-        function nextSlide() {
-            slides[currentSlide].classList.remove('active');
-            currentSlide = (currentSlide + 1) % slides.length;
-            slides[currentSlide].classList.add('active');
-        }
-
-        function toggleAudio() {
-            if (isPlaying) {
-                audio.pause();
-                wave.classList.add('paused');
-                isPlaying = false;
+            if (msg.type === 'video') {
+                html += `<div class="video-container"><iframe src="${msg.videoUrl}" allowfullscreen></iframe></div>`;
+            }
+            if (msg.text) {
+                html += `<div class="letter-text">${msg.text}</div>`;
+            }
+            if (msg.author) {
+                html += `<div class="letter-author">${msg.author}</div>`;
+            }
+            
+            messageContent.innerHTML = html;
+            
+            if (currentMessage < messages.length - 1) {
+                nextBtn.classList.remove('hidden');
             } else {
-                audio.play();
-                wave.classList.remove('paused');
-                isPlaying = true;
+                nextBtn.classList.add('hidden');
             }
         }
 
-        // 🛡️ УМНАЯ ЗАЩИТА: Если интернет моргнул и поток оборвался, плеер сам переподключится через 5 секунд
-        audio.addEventListener('error', function() {
-            console.log("Поток прерван, автоматическое переподключение...");
-            wave.classList.add('paused');
-            setTimeout(() => {
-                audio.load();
-                if (isPlaying) {
-                    audio.play().catch(e => console.log("Переподключение..."));
-                    wave.classList.remove('paused');
-                }
-            }, 5000);
+        nextBtn.addEventListener('click', () => {
+            currentMessage++;
+            showMessage();
+            letter.scrollTop = 0; // Сброс скролла
         });
+
     </script>
 </body>
 </html>
